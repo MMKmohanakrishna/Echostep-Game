@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Privacy Policy — Echo Steps</title>
+  <style>
+    :root {
+      --bg: #000000; /* Pure black space background */
+      --card: #282844;
+      --accent: #00E7F2;
+      --muted: #A0A0A0;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --shadow: 0 10px 30px rgba(0,0,0,0.6);
+      --radius: 12px;
+      --maxw: 1100px;
+      --star-color: rgba(255, 255, 255, 0.8);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+    
+    .star-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background-color: var(--star-color);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: #000;
+      color: #ffffff;
+      padding: 32px;
+      position: relative;
+      /* Allow default Chrome scrollbar */
+      overflow-y: auto;
+      overflow-x: hidden;
+      line-height: 1.6;
+      /* Ensure default scrollbar behavior */
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    @keyframes cursorTrailFade {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+      100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+    }
+
+    .cursor-dot {
+      width: 20px;
+      height: 20px;
+      background: #00E7F2;
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: screen;
+      box-shadow: 0 0 10px rgba(0, 231, 242, 0.8);
+    }
+
+    .cursor-glow {
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle, rgba(0, 231, 242, 0.4) 0%, rgba(0, 231, 242, 0) 70%);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: screen;
+    }
+
+    .cursor-trail {
+      width: 20px;
+      height: 20px;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 231, 242, 0.3) 0%, rgba(0, 231, 242, 0) 75%);
+      animation: cursorTrailFade 0.8s ease-out forwards;
+      mix-blend-mode: screen;
+    }
+
+    .cursor-glow.hover {
+      width: 20px;
+      height: 20px;
+      background:rgba(68, 226, 234, 0.851);
+      box-shadow: 
+        0 0 15px rgba(0, 231, 242, 0.6),
+        0 0 30px rgba(0, 231, 242, 0.4),
+        0 0 45px rgba(0, 231, 242, 0.2);
+    }
+    @keyframes neonBlueGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 10px rgba(0, 255, 255, 0.4),
+          0 0 20px rgba(0, 255, 255, 0.2),
+          0 0 30px rgba(0, 255, 255, 0.1);
+        opacity: 0.9;
+      }
+      50% {
+        box-shadow:
+          0 0 25px rgba(0, 255, 255, 0.9),
+          0 0 50px rgba(0, 255, 255, 0.6),
+          0 0 80px rgba(0, 255, 255, 0.4);
+        opacity: 1;
+      }
+    }
+
+    
+    h1, h2, h3 {
+      color: #00E7F2;
+      text-shadow: 0 0 10px rgba(0, 231, 242, 0.5);
+      margin-top: 1.5em;
+      margin-bottom: 0.5em;
+      transition: all 0.3s ease;
+    }
+
+    h2, h3 {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+    }
+
+    h2:hover, h3:hover {
+      color: #fff;
+      text-shadow: 
+        0 0 10px rgba(0, 231, 242, 0.8),
+        0 0 20px rgba(0, 231, 242, 0.6),
+        0 0 30px rgba(0, 231, 242, 0.4);
+      transform: translateX(10px);
+    }
+
+    h2:after, h3:after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -4px;
+      left: 0;
+      background: #00E7F2;
+      box-shadow: 0 0 10px rgba(0, 231, 242, 0.5);
+      transition: width 0.3s ease;
+    }
+
+
+    h1 {
+      text-align: center;
+      font-size: 2.5em;
+      margin-top: 0.5em;
+    }
+
+    p, ul, ol {
+      margin-bottom: 1em;
+    }
+
+    ul, ol {
+      padding-left: 2em;
+    }
+
+    li {
+      margin-bottom: 0.5em;
+    }
+
+    em {
+      color: #00E7F2;
+      font-style: normal;
+      text-shadow: 0 0 5px rgba(0, 231, 242, 0.3);
+    }
+
+    .nav-close {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-size: 32px;
+      color: #00ffff;
+      text-decoration: none;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .nav-close:hover {
+      background: rgba(0, 0, 0, 0.6);
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="star-bg"></div>
+  <div class="cursor-dot"></div>
+  <div class="cursor-glow"></div>
+  
+  <script>
+    // Create and manage cursor effects
+    const cursorDot = document.querySelector('.cursor-dot');
+    const cursorGlow = document.querySelector('.cursor-glow');
+    let lastX = 0;
+    let lastY = 0;
+    let isMoving = false;
+    let moveTimeout;
+
+    // Function to create a trail element
+    function createTrailElement(x, y) {
+      const trail = document.createElement('div');
+      trail.className = 'cursor-trail';
+      trail.style.left = x + 'px';
+      trail.style.top = y + 'px';
+      document.body.appendChild(trail);
+      
+      // Remove the trail element after animation
+      setTimeout(() => {
+        document.body.removeChild(trail);
+      }, 800);
+    }
+
+    // Update cursor position with smooth movement
+    document.addEventListener('mousemove', (e) => {
+      // Update dot position immediately
+      cursorDot.style.left = e.clientX + 'px';
+      cursorDot.style.top = e.clientY + 'px';
+
+      // Update glow position with smooth movement
+      cursorGlow.style.left = e.clientX + 'px';
+      cursorGlow.style.top = e.clientY + 'px';
+
+      // Calculate movement speed
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      const speed = Math.sqrt(dx * dx + dy * dy);
+
+      // Create trails based on movement speed
+      if (speed > 5) {
+        createTrailElement(e.clientX, e.clientY);
+        isMoving = true;
+        clearTimeout(moveTimeout);
+        
+        moveTimeout = setTimeout(() => {
+          isMoving = false;
+        }, 100);
+      }
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    // Add hover effect on interactive elements
+    const interactiveElements = document.querySelectorAll('a, button, .nav-link, input, textarea');
+    interactiveElements.forEach(element => {
+      element.addEventListener('mouseenter', () => {
+        cursorGlow.classList.add('hover');
+        cursorDot.style.transform = 'translate(-50%, -50%) scale(1.5)';
+      });
+      
+      element.addEventListener('mouseleave', () => {
+        cursorGlow.classList.remove('hover');
+        cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
+      });
+    });
+
+    // Handle cursor visibility
+    document.addEventListener('mouseleave', () => {
+      cursorDot.style.opacity = '0';
+      cursorGlow.style.opacity = '0';
+    });
+
+    document.addEventListener('mouseenter', () => {
+      cursorDot.style.opacity = '1';
+      cursorGlow.style.opacity = '1';
+    });
+    </script>
+  <a href="homepage.html" class="nav-close" title="Back to Home">×</a>
+  <div class="card">
+    <h1>Privacy Policy</h1>
+
+    <h2>1. Introduction</h2>
+    <p>Welcome to Echo Steps, a browser-based puzzle game designed for all ages. We value your privacy and are committed to being transparent about how we collect and use information.</p>
+    <p>This Privacy & Cookie Policy explains how Echo Steps (referred to as "we", "our", or "us") handles your information when you visit or interact with our website and game.</p>
+    <p>By using our site or playing the game, you agree to this Policy.</p>
+
+    <h2>2. Who We Are</h2>
+    <p>Echo Steps is a free web-based puzzle game created by independent developers. We do not require you to download, install, or pay for any features. Our goal is to offer a simple, ad-supported gaming experience.</p>
+
+    <h2>3. Data We Collect</h2>
+    <p style="margin-bottom: 1.5em;">
+    
+    <div style="margin-left: 1em;">
+      <h3>a. Gameplay & Technical Data</h3>
+      <p>When you play Echo Steps, we may collect non-personal information automatically, such as:</p>
+      <ul>
+        <li>Browser type and version</li>
+        <li>Device type and screen resolution</li>
+        <li>Game performance statistics (for debugging and improvement)</li>
+        <li>General gameplay events (like level progress or time spent)</li>
+      </ul>
+      <p>This data is collected anonymously and helps us enhance the game experience.</p>
+    </div>
+
+    <div style="margin-left: 1em;">
+      <h3>b. Signup / Account Data</h3>
+      <p>In future updates, you'll have the option to sign up to save your progress online. When available, this feature may collect:</p>
+      <ul>
+        <li>Name or username</li>
+        <li>Email address</li>
+        <li>Password (securely stored)</li>
+      </ul>
+      <p>Currently, no personal data is collected, since signup is not active.</p>
+    </div>
+
+    <div style="margin-left: 1em;">
+      <h3>c. Cookies & Local Storage</h3>
+      <p>We use cookies and local storage to remember your game progress, settings, and preferences directly on your device. This means your progress is not stored on our servers unless you create an account later.</p>
+    </div>
+
+    <h2>4. Advertising and Analytics</h2>
+    <p><p style="margin-bottom: 1.5em;">
+    <h3>a. Google AdSense</h3>
+    <p>We use Google AdSense to display ads. AdSense may use cookies or similar technologies to:</p>
+    <ul>
+      <li>Serve personalized ads</li>
+      <li>Measure ad performance</li>
+      <li>Prevent fraud or abuse</li>
+    </ul>
+    <p>You can learn more or manage ad preferences at: https://adssettings.google.com</p>
+
+    <h2>5. How We Use the Information</h2>
+    <p>We use collected data to:</p>
+    <ul>
+      <li>Improve the gameplay and site experience</li>
+      <li>Fix bugs or technical issues</li>
+      <li>Display relevant advertisements</li>
+      <li>Analyze overall traffic trends</li>
+    </ul>
+    <p>We do not sell or share your personal data with advertisers or third parties.</p>
+
+    <h2>6. Data Storage & Security</h2>
+    <p>We do not store user accounts or personal data on our servers at this time.</p>
+    <p>Your progress is stored locally using localStorage in your browser.</p>
+    <p>Clearing your browser cache will also clear your game data.</p>
+    <p>Any future signup data will be securely stored and protected.</p>
+
+    <h2>7. Cookie Policy</h2>
+    <h3>What Are Cookies?</h3>
+    <p>Cookies are small files placed in your browser to help a website function properly and remember your preferences.</p>
+
+    <h3>How We Use Cookies</h3>
+    <p>Echo Steps uses cookies for:</p>
+    <ul>
+      <li>Advertising (Google AdSense)</li>
+      <li>Gameplay functionality (sound settings, saved progress)</li>
+      <li>Analytics (optional, anonymous tracking)</li>
+    </ul>
+
+    <h3>Managing Cookies</h3>
+    <p>You can manage or disable cookies anytime:</p>
+    <ul>
+      <li>In your browser settings</li>
+      <li>Or visit https://www.allaboutcookies.org</li>
+    </ul>
+    <p>Note: disabling cookies may affect how the game runs.</p>
+
+    <h2>8. Children's Privacy</h2>
+    <p>Echo Steps is designed for players of all ages. We do not knowingly collect personal data from children under 13. If we discover such data has been provided, it will be deleted immediately.</p>
+
+    <h2>9. Third-Party Links and Content</h2>
+    <p>Some ads or links on our site may direct you to third-party websites. We are not responsible for the privacy practices of those external sites. Please review their privacy policies before providing any information.</p>
+
+    <h2>10. Updates to This Policy</h2>
+    <p>We may update this Privacy & Cookie Policy from time to time. Changes will be posted here with a new effective date. We encourage you to review this page periodically.</p>
+
+    <h2>11. Contact Us</h2>
+    <p>If you have any questions or concerns about this Policy, please contact us at: <em>echostepgame@gmail.com</em></p>
+
+      
+  </div>
+
+  <!-- Space Background Stars -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Create animated stars in the background
+      const starsCount = 70; // More stars for a dense space background
+      const starBg = document.querySelector('.star-bg');
+      for (let i = 0; i < starsCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        // Random position
+        star.style.left = `${Math.random() * 100}vw`;
+        star.style.top = `${Math.random() * 100}vh`;
+        
+        // Random size (0.5px - 3px)
+        const size = Math.random() * 2.5 + 0.5;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        // Random twinkle animation
+        star.style.animation = `twinkle ${Math.random() * 3 + 2}s ease-in-out infinite`;
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        
+        // Add to star-bg container
+        starBg.appendChild(star);
+      }
+    });
+  </script>
+</body>
+</html>

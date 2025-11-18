@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Terms and Conditions — Echo Step</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #282844;
+      --accent: #00E7F2;
+      --muted: #A0A0A0;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --shadow: 0 10px 30px rgba(0,0,0,0.6);
+      --radius: 12px;
+      --maxw: 1100px;
+      --star-color: rgba(255, 255, 255, 0.8);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background-color: var(--star-color);
+      z-index: 0;
+    }
+    body {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: #000;
+      color: #ffffff;
+      padding: 32px;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      line-height: 1.6;
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    h1, h2, h3 {
+      color: #00E7F2;
+      text-shadow: 0 0 10px rgba(0, 231, 242, 0.5);
+      margin-top: 1.5em;
+      margin-bottom: 0.5em;
+      transition: all 0.3s ease;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.5em;
+      margin-top: 0.5em;
+    }
+    p, ul, ol {
+      margin-bottom: 1em;
+    }
+    ul, ol {
+      padding-left: 2em;
+    }
+    li {
+      margin-bottom: 0.5em;
+    }
+    em {
+      color: #00E7F2;
+      font-style: normal;
+      text-shadow: 0 0 5px rgba(0, 231, 242, 0.3);
+    }
+    .nav-close {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-size: 32px;
+      color: #00ffff;
+      text-decoration: none;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.6);
+    }
+    .nav-close:hover {
+      background: rgba(0, 0, 0, 0.6);
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="star-bg" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;"></div>
+  <div class="cursor-dot"></div>
+  <div class="cursor-glow"></div>
+  <script>
+    // Create and manage cursor effects
+    const cursorDot = document.querySelector('.cursor-dot');
+    const cursorGlow = document.querySelector('.cursor-glow');
+    let lastX = 0;
+    let lastY = 0;
+    let isMoving = false;
+    let moveTimeout;
+    function createTrailElement(x, y) {
+      const trail = document.createElement('div');
+      trail.className = 'cursor-trail';
+      trail.style.left = x + 'px';
+      trail.style.top = y + 'px';
+      document.body.appendChild(trail);
+      setTimeout(() => {
+        document.body.removeChild(trail);
+      }, 800);
+    }
+    document.addEventListener('mousemove', (e) => {
+      cursorDot.style.left = e.clientX + 'px';
+      cursorDot.style.top = e.clientY + 'px';
+      cursorGlow.style.left = e.clientX + 'px';
+      cursorGlow.style.top = e.clientY + 'px';
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      const speed = Math.sqrt(dx * dx + dy * dy);
+      if (speed > 5) {
+        createTrailElement(e.clientX, e.clientY);
+        isMoving = true;
+        clearTimeout(moveTimeout);
+        moveTimeout = setTimeout(() => {
+          isMoving = false;
+        }, 100);
+      }
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    const interactiveElements = document.querySelectorAll('a, button, .nav-link, input, textarea');
+    interactiveElements.forEach(element => {
+      element.addEventListener('mouseenter', () => {
+        cursorGlow.classList.add('hover');
+        cursorDot.style.transform = 'translate(-50%, -50%) scale(1.5)';
+      });
+      element.addEventListener('mouseleave', () => {
+        cursorGlow.classList.remove('hover');
+        cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
+      });
+    });
+    document.addEventListener('mouseleave', () => {
+      cursorDot.style.opacity = '0';
+      cursorGlow.style.opacity = '0';
+    });
+    document.addEventListener('mouseenter', () => {
+      cursorDot.style.opacity = '1';
+      cursorGlow.style.opacity = '1';
+    });
+  </script>
+  <a href="homepage.html" class="nav-close" title="Back to Home">×</a>
+  <div class="card">
+    <h1>Terms and Conditions</h1>
+
+    <h2>Welcome to Echo Step!</h2>
+    <p>These Terms and Conditions (“Terms”) govern your access to and use of our website, game, and related services (collectively, the “Service”) operated by Echo Step Team (“we,” “our,” or “us”).</p>
+    <p>By accessing or using Echo Step, you agree to be bound by these Terms. If you do not agree, please do not use our Service.</p>
+
+    <h2>1. Use of the Game</h2>
+    <ul>
+      <li>Echo Step is designed for entertainment purposes only.</li>
+      <li>You must use the game in accordance with these Terms and applicable laws.</li>
+      <li>You agree not to attempt to hack, modify, or exploit the game’s code or data.</li>
+      <li>Game content (mazes, visuals, and sounds) is owned by Echo Step and protected under copyright laws.</li>
+    </ul>
+
+    <h2>2. Accounts</h2>
+    <ul>
+      <li>Some features (like saving progress or leaderboards) may require a user account.</li>
+      <li>Account creation and login features may be under development; until then, gameplay is available without login.</li>
+      <li>You are responsible for maintaining the confidentiality of your account information once the feature becomes available.</li>
+    </ul>
+
+    <h2>3. Data Usage</h2>
+    <ul>
+      <li>Echo Step may collect minimal user data such as progress, levels completed, and in-game performance to improve gameplay experience.</li>
+      <li>Personal information (like username or email) is collected only if you sign up voluntarily.</li>
+      <li>Data is stored securely in our database (MongoDB Atlas). For details, see our Privacy & Cookie Policy.</li>
+    </ul>
+
+    <h2>4. Cookies</h2>
+    <ul>
+      <li>Echo Step may use cookies to enhance performance and remember preferences (such as sound settings or difficulty levels).</li>
+      <li>By using our site, you consent to the use of cookies as described in our Cookie Policy.</li>
+    </ul>
+
+    <h2>5. Intellectual Property</h2>
+    <ul>
+      <li>All assets, including designs, code, characters, sounds, and logos, belong to Echo Step.</li>
+      <li>You may not copy, redistribute, or use any materials from the game without written permission.</li>
+    </ul>
+
+    <h2>6. Game Updates and Changes</h2>
+    <ul>
+      <li>We may update, improve, or modify Echo Step at any time.</li>
+      <li>Features such as login, leaderboard, and additional levels may be added in future versions.</li>
+      <li>We are not liable for temporary unavailability due to maintenance or updates.</li>
+    </ul>
+
+    <h2>7. Limitation of Liability</h2>
+    <ul>
+      <li>Echo Step and its creators are not responsible for any loss or damage arising from your use of the game.</li>
+      <li>The game is provided “as is” without any warranty of performance or availability.</li>
+    </ul>
+
+    <h2>8. Termination</h2>
+    <ul>
+      <li>We may suspend or terminate access to Echo Step if you violate these Terms or misuse the Service.</li>
+    </ul>
+
+    <h2>9. Third-Party Links</h2>
+    <ul>
+      <li>Our website may contain links to third-party sites or resources. We are not responsible for their content or practices.</li>
+    </ul>
+
+    <h2>10. Contact Us</h2>
+    <p>If you have questions about these Terms, please contact us at: <em>echostepgame@gmail.com</em></p>
+
+    <p><a href="homepage.html"></a></p>
+  </div>
+
+  <!-- Space Background Stars -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const starsCount = 70;
+      const starBg = document.querySelector('.star-bg');
+      for (let i = 0; i < starsCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.position = 'absolute';
+        star.style.left = `${Math.random() * 100}vw`;
+        star.style.top = `${Math.random() * 100}vh`;
+        const size = Math.random() * 2.5 + 0.5;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.animation = `twinkle ${Math.random() * 3 + 2}s ease-in-out infinite`;
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        starBg.appendChild(star);
+      }
+    });
+  </script>
+</body>
+</html>
+  <!-- Space Background Stars -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Create animated stars in the background
+      const starsCount = 70; // More stars for a dense space background
+      
+      // Create stars with random positions and animation delays
+      for (let i = 0; i < starsCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        // Random position
+        star.style.left = `${Math.random() * 100}vw`;
+        star.style.top = `${Math.random() * 100}vh`;
+        
+        // Random size (0.5px - 3px)
+        const size = Math.random() * 2.5 + 0.5;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        // Random twinkle animation
+        star.style.animation = `twinkle ${Math.random() * 3 + 2}s ease-in-out infinite`;
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        
+        // Add to body (behind other elements)
+        document.body.insertBefore(star, document.body.firstChild);
+      }
+    });
+  </script>
+</body>
+</html>

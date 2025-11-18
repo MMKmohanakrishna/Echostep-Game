@@ -1,0 +1,486 @@
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in or Sign Up | Echo Step</title>
+    <style>
+      :root {
+        --bg: #000000; /* Pure black space background */
+        --star-color: rgba(255, 255, 255, 0.8);
+      }
+
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.2; }
+        50% { opacity: 1; }
+      }
+
+      .star {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        border-radius: 50%;
+        background-color: var(--star-color);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 40px 32px;
+        background: #000000;
+        font-family: 'Inter', Arial, sans-serif;
+        color: #fff;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        /* Space background with stars copied from homepage */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 800 800'%3E%3Cg fill='%23FFFFFF' fill-opacity='0.4'%3E%3Ccircle r='1' cx='32' cy='64'/%3E%3Ccircle r='0.8' cx='100' cy='230'/%3E%3Ccircle r='1.2' cx='420' cy='80'/%3E%3Ccircle r='0.7' cx='720' cy='150'/%3E%3Ccircle r='0.5' cx='200' cy='400'/%3E%3Ccircle r='1.1' cx='550' cy='350'/%3E%3Ccircle r='0.9' cx='650' cy='550'/%3E%3Ccircle r='0.6' cx='180' cy='620'/%3E%3Ccircle r='1.3' cx='340' cy='670'/%3E%3Ccircle r='0.8' cx='580' cy='700'/%3E%3C/g%3E%3C/svg%3E");
+        background-repeat: repeat;
+        background-size: auto;
+      }
+      .container {
+        display: flex;
+        gap: 80px;
+        align-items: center;
+        justify-content: space-between; /* left panel left, login card right */
+        width: 100%;
+        max-width: 1200px;
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 40px 32px; /* page padding */
+        box-sizing: border-box;
+      }
+      .left-panel {
+        /* make the left panel opaque so the page background/stars do not show through */
+        background: rgba(10, 20, 30, 0.96);
+        border-radius: 18px;
+        box-shadow: 0 0 40px #00e7f2a0;
+        padding: 250px 230px;
+        /* give the panel a larger minimum and maximum width */
+        min-width: 400px;
+        max-width: 800px;
+        /* increase the flex-basis so the left panel takes more space by default */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        position: relative; /* needed so h1 can be positioned to bottom-left */
+        border: 2px solid #00e7f2;
+        /* small visual nudge to the left without changing size */
+        transform: translateX(-50px);
+        z-index: 10; /* sit above animated background and stars */
+        overflow: hidden; /* keep image contained */
+        --player-top: 42%; /* adjustable position for the player image */
+      }
+      .left-panel h1 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 0;
+        color: #fff;
+        /* place heading at bottom-left corner of the panel */
+        position: absolute;
+        left: 40px;
+        bottom: 40px;
+        max-width: calc(100% - 80px);
+        z-index: 2; /* make sure heading stays above image */
+      }
+      /* ghost image behind the player (centered) */
+      .left-panel .ghost-img {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--player-top, 42%) + 0%);
+        transform: translate(-150%, -10%);
+        max-width: 20%;
+        height: auto;
+        opacity: 1;
+        z-index: 1; /* behind player but above background */
+        filter: drop-shadow(0 8px 24px rgba(0,0,0,0.35));
+        pointer-events: none;
+        transition: transform 0.25s ease, max-width 0.2s ease, top 0.12s ease, opacity 0.15s ease;
+      }
+        .left-panel .ghost-img2 {
+          position: absolute;
+          left: 50%;
+          top: calc(var(--player-top, 42%) + 0%);
+          transform: translate(50%, -40%);
+          max-width: 20%;
+          height: auto;
+          opacity: 1;
+          z-index: 1; /* behind player but above background */
+          filter: drop-shadow(0 8px 24px rgba(0,0,0,0.35));
+          pointer-events: none;
+          transition: transform 0.25s ease, max-width 0.2s ease, top 0.12s ease, opacity 0.15s ease;
+        }
+        .left-panel .ghost-img3 {
+          position: absolute;
+          left: 50%;
+          top: calc(var(--player-top, 42%) + 0%);
+          transform: translate(-90%, -50%);
+          max-width: 20%;
+          height: auto;
+          opacity: 1;
+          z-index: 1; /* behind player but above background */
+          filter: drop-shadow(0 8px 24px rgba(0,0,0,0.35));
+          pointer-events: none;
+          transition: transform 0.25s ease, max-width 0.2s ease, top 0.12s ease, opacity 0.15s ease;
+        }
+
+      /* player image inside left panel (centered, above ghost) */
+      .left-panel .player-img {
+        position: absolute;
+        left: 50%;
+        top: var(--player-top, 42%);
+        transform: translate(-50%, -60%);
+        max-width: 40%;
+        height: auto;
+        opacity: 0.98;
+        z-index: 1; /* above ghost and behind heading */
+        pointer-events: none;
+        transition: transform 0.25s ease, max-width 0.2s ease, top 0.12s ease;
+      }
+      /* optional maze platform image (sits behind the player, above ghosts) */
+      .left-panel .mazeplatform-img {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--player-top, 42%) + 12%);
+        transform: translate(-50%, -40%);
+        max-width: 90%;
+        height: auto;
+        opacity: 1;
+        z-index: 0; /* behind player, above background/ghosts */
+        pointer-events: none;
+        filter: drop-shadow(0 12px 28px rgba(0,0,0,0.45));
+        transition: transform 0.25s ease, max-width 0.2s ease, top 0.12s ease, opacity 0.15s ease;
+      }
+      .left-panel p {
+        font-size: 2em;
+        margin-bottom: 32px;
+        color: #e0e0e0;
+      }
+      .left-panel .features {
+        display: flex;
+        gap: 32px;
+        margin-top: 18px;
+      }
+      .left-panel .features span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1rem;
+        color: #00e7f2;
+        font-weight: 600;
+      }
+      .left-panel .features svg {
+        width: 20px;
+        height: 20px;
+        fill: #00e7f2;
+      }
+      .login-card {
+        background: #f6f7f9;
+        border-radius: 22px;
+        box-shadow: 0 0 40px #00e7f2a0;
+        padding: 40px 32px 32px 32px;
+        width: 320px;
+        min-width: 260px;
+        max-width: 360px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        border: 2.5px solid #00e7f2;
+        position: relative;
+        /* keep visually on the right when space is available */
+        margin-left: 20px;
+        /* small nudge to the right so the card sits slightly off the center */
+        transform: translateX(30px);
+      }
+      .login-card .nav-close {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: transparent;
+        color: #00e7f2;
+        font-size: 20px;
+        text-decoration: none;
+        border: 1.5px solid rgba(0,231,242,0.18);
+        box-shadow: 0 0 8px rgba(0,231,242,0.06);
+        z-index: 5;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      }
+      .login-card .nav-close:hover {
+        background: rgba(0,231,242,0.06);
+        color: #ffffff;
+        transform: translateY(-2px);
+      }
+      .login-card .logo {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #000e0e;
+        margin-bottom: 18px;
+        text-align: center;
+        letter-spacing: 2px;
+      }
+      .login-card h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin-bottom: 24px;
+        color: #0c0101;
+        text-align: center;
+      }
+      .login-card form {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .login-card input[type="text"],
+      .login-card input[type="password"] {
+        width: 100%;
+        padding: 12px 5px;
+        border-radius: 8px;
+        border: 1.5px solid #00e7f2;
+        background: #f6f6f7;
+        color: #000000;
+        font-size: 1rem;
+        outline: none;
+        margin-bottom: 2px;
+        transition: border 0.2s;
+      }
+      .login-card input[type="text"]:focus,
+      .login-card input[type="password"]:focus {
+        border: 2px solid #00e7f2;
+      }
+      .login-card button {
+        width: 100%;
+        padding: 12px 0;
+        border-radius: 8px;
+        border: none;
+        background: #1976d2;
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        margin-bottom: 8px;
+        box-shadow: 0 0 10px #1976d2a0;
+        transition: background 0.2s;
+      }
+      .login-card button:hover {
+        background: #00e7f2;
+        color: #101820;
+      }
+      .login-card .signup-btn {
+        width: 100%;
+        padding: 12px 0;
+        border-radius: 8px;
+        border: none;
+        background: #ffffff;
+        color: #000000;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        margin-bottom: 8px;
+        box-shadow: 0 0 10px #1976d2a0;
+        transition: background 0.2s;
+      }
+      .login-card .signup-btn:hover {
+        background: #00e7f2;
+        color: #101820;
+      }
+      .login-card .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        justify-content: center;
+        margin-top: 10px;
+        font-size: 0.95rem;
+      }
+      .login-card .links a {
+        color: #00e7f2;
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .login-card .links a:hover {
+        color: #39ff14;
+        text-decoration: underline;
+      }
+      @media (max-width: 900px) {
+        .container {
+          flex-direction: column;
+          gap: 24px;
+          padding: 24px 16px;
+          align-items: stretch;
+        }
+        .left-panel {
+          min-width: 320px;
+          max-width: 100vw;
+          padding: 32px 18px;
+          /* reset nudge on small screens */
+          transform: none;
+          overflow: visible;
+        }
+        /* restore heading flow on small screens */
+        .left-panel h1 {
+          position: static;
+          margin-bottom: 15px;
+        }
+        .left-panel .player-img {
+          position: static;
+          max-width: 140px;
+          margin-bottom: 12px;
+          opacity: 1;
+          transform: none;
+        }
+        /* hide or scale down the maze platform on small screens to keep layout tidy */
+        .left-panel .mazeplatform-img {
+          display: none;
+        }
+        .left-panel .ghost-img {
+          display: none;
+        }
+        .login-card {
+          min-width: 260px;
+          max-width: 100vw;
+          padding: 32px 12px 24px 12px;
+          /* keep the card aligned to the right side on stacked layout */
+          align-self: flex-end;
+          margin-right: 16px;
+          /* remove desktop nudge on small screens */
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="left-panel">
+        <img src="Ghost_clean.png" alt="Ghost behind player" class="ghost-img" />
+        <img src="Ghost_clean.png" alt="Ghost behind player" class="ghost-img2" />
+        <img src="Ghost_clean.png" alt="Ghost behind player" class="ghost-img3" />
+        <!-- maze platform image (add mazeplatform.png to project root) -->
+        <img src="mazeplatform.png" alt="Maze platform" class="mazeplatform-img" onerror="this.style.display='none'" />
+        <img src="Player 1.png" alt="Player 1" class="player-img" />
+        <h1>Welcome to the ECHOSTEP<br>The path remembers you.<br>Will you remember the path?.</h1>
+        <p></p>
+      </div>
+      <div class="login-card">
+        <a href="homepage.html" class="nav-close" title="Back to Home">×</a>
+        <div class="logo">ECHOSTEP</div>
+        <h2>Log in or Sign Up</h2>
+        <form id="loginForm">
+  <input type="text" name="username" id="username" placeholder="USERNAME" required>
+    <div class="password-field" style="position:relative;display:flex;align-items:center;">
+      <input type="password" name="password" id="password" placeholder="PASSWORD" required style="flex:1;">
+      <span class="toggle-password" data-target="password" tabindex="0" aria-label="Show password" role="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1976d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </span>
+    </div>
+    <button type="submit">LOG IN</button>
+    <a href="signup.html" class="signup-btn" style="text-align:center;display:block;text-decoration:none;">SIGN UP</a>
+  </form>
+        <div class="links">
+          <a href="#">Forgot Password?</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+    <script>
+// After successful login, save username to localStorage and redirect
+function handleLoginSuccess(username) {
+  localStorage.setItem('echoUsername', username);
+  window.location.href = 'homepage.html';
+}
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+  e.preventDefault(); // stop default form behavior
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+  if (username && password) {
+    handleLoginSuccess(username);
+  } else {
+    alert("Please enter username and password");
+  }
+});
+</script>
+
+  </body>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const starsCount = 60;
+        for (let i = 0; i < starsCount; i++) {
+          const star = document.createElement('div');
+          star.className = 'star';
+          star.style.left = `${Math.random() * 100}vw`;
+          star.style.top = `${Math.random() * 100}vh`;
+          const size = Math.random() * 2.5 + 0.5;
+          star.style.width = `${size}px`;
+          star.style.height = `${size}px`;
+          star.style.animation = `twinkle ${Math.random() * 3 + 2}s ease-in-out infinite`;
+          star.style.animationDelay = `${Math.random() * 5}s`;
+          document.body.insertBefore(star, document.body.firstChild);
+        }
+        // Show/hide password logic
+        document.querySelectorAll('.toggle-password').forEach(function(toggle) {
+          toggle.addEventListener('click', function() {
+            const targetId = toggle.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (input) {
+              if (input.type === 'password') {
+                input.type = 'text';
+                toggle.setAttribute('aria-label', 'Hide password');
+              } else {
+                input.type = 'password';
+                toggle.setAttribute('aria-label', 'Show password');
+              }
+            }
+          });
+          toggle.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggle.click();
+            }
+          });
+        });
+      });
+    </script>
+    <script>
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // prevent page reload
+
+    // Get form values
+    const username = e.target.username.value;
+    const password = e.target.password.value;
+
+    try {
+  const res = await fetch("http://localhost:5001/api/login", {  // <-- your backend URL
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ username, password }) // send to backend
+      });
+
+      const data = await res.json(); // parse JSON response
+      alert(data.message); // show message from backend
+
+      if (data.success) {
+        // redirect to game/home page
+        window.location.href = "homepage.html";
+      }
+
+    } catch (err) {
+      console.error(err);
+      alert("Server error. Try again later.");
+    }
+  });
+  </script>
+  </body>
+  </html>

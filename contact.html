@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contact Us — Neon Shadows</title>
+  <style>
+    :root {
+      --bg: #000000; /* Pure black space background */
+      --card: #282844;
+      --accent: #00E7F2;
+      --muted: #A0A0A0;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --shadow: 0 10px 30px rgba(0,0,0,0.6);
+      --radius: 12px;
+      --maxw: 1100px;
+      --star-color: rgba(255, 255, 255, 0.8);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+    
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background-color: var(--star-color);
+      z-index: 0;
+    }
+
+    @keyframes cursorTrailFade {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+      100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+    }
+
+    .cursor-dot {
+      width: 20px;
+      height: 20px;
+      background: #00E7F2;
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: screen;
+      box-shadow: 0 0 10px rgba(0, 231, 242, 0.8);
+    }
+
+    .cursor-glow {
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle, rgba(0, 231, 242, 0.4) 0%, rgba(0, 231, 242, 0) 70%);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: screen;
+    }
+
+    .cursor-trail {
+      width: 20px;
+      height: 20px;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 231, 242, 0.3) 0%, rgba(0, 231, 242, 0) 75%);
+      animation: cursorTrailFade 0.8s ease-out forwards;
+      mix-blend-mode: screen;
+    }
+
+    .cursor-glow.hover {
+      width: 20px;
+      height: 20px;
+      background:rgba(68, 226, 234, 0.851);
+      box-shadow: 
+        0 0 15px rgba(0, 231, 242, 0.6),
+        0 0 30px rgba(0, 231, 242, 0.4),
+        0 0 45px rgba(0, 231, 242, 0.2);
+    }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: #000;
+      color: #e8fafe;
+      padding: 32px;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      /* Use Chrome's default scrollbar */
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    /*  Main neon blue contact card */
+    .card {
+      position: relative;
+      max-width: 900px;
+      margin: 36px auto;
+      background: linear-gradient(
+        135deg,
+        rgba(0, 5, 15, 0.98) 0%,
+        rgba(0, 255, 255, 0.08) 50%,
+        rgba(0, 5, 15, 0.98) 100%
+      );
+      padding: 40px;
+      border-radius: 25px;
+      border: 10px solid #00ffff;
+      box-shadow:
+        0 0 20px rgba(0, 255, 255, 0.6),
+        0 0 40px rgba(0, 255, 255, 0.3),
+        0 0 80px rgba(0, 255, 255, 0.15),
+        inset 0 0 40px rgba(0, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+    }
+
+    /* ✨ Neon blue glowing inner line */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      right: -4px;
+      bottom: -4px;
+      border-radius: 18px;
+      border: 1px solid rgba(0, 255, 255, 0.8);
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+      pointer-events: none;
+      z-index: 2;
+      animation: neonBlueGlow 0.5s ease-in-out infinite;
+    }
+
+    /* 🌟 Neon blue pulse animation */
+    @keyframes neonBlueGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 10px rgba(0, 255, 255, 0.4),
+          0 0 20px rgba(0, 255, 255, 0.2),
+          0 0 30px rgba(0, 255, 255, 0.1);
+        opacity: 0.9;
+      }
+      50% {
+        box-shadow:
+          0 0 25px rgba(0, 255, 255, 0.9),
+          0 0 50px rgba(0, 255, 255, 0.6),
+          0 0 80px rgba(0, 255, 255, 0.4);
+        opacity: 1;
+      }
+    }
+
+    /* 🌐 Subtle gradient shimmer overlay */
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(
+        45deg,
+        rgba(0, 255, 255, 0.05) 0%,
+        transparent 40%,
+        rgba(0, 255, 255, 0.08) 100%
+      );
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 🔹 Text styles */
+    h1 {
+      color: #00ffff;
+      text-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+      font-size: 2.2em;
+    }
+
+    p {
+      line-height: 1.6;
+      font-size: 1.1em;
+      color: #ccfaff;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      color: #00ffff;
+      font-weight: 500;
+      text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+    }
+
+    /* 🔹 Inputs */
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(0, 255, 255, 0.05);
+      color: #e8fafe;
+      font-size: 16px;
+      outline: none;
+      box-shadow: inset 0 0 15px rgba(0, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    input:focus, textarea:focus {
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.6),
+                  0 0 25px rgba(0, 255, 255, 0.4),
+                  inset 0 0 10px rgba(0, 255, 255, 0.3);
+      background: rgba(0, 255, 255, 0.1);
+    }
+
+    /* 🔹 Send Button */
+    button {
+      margin-top: 20px;
+      padding: 12px 30px;
+      background: #00ffff;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 40px #00ffff, 0 0 80px #00ffff;
+    }
+
+    /* 🔹 Close Button */
+    .nav-close {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-size: 32px;
+      color: #00ffff;
+      text-decoration: none;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .nav-close:hover {
+      background: rgba(0, 0, 0, 0.6);
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-dot"></div>
+  <div class="cursor-glow"></div>
+  
+  <script>
+    // Create and manage cursor effects
+    const cursorDot = document.querySelector('.cursor-dot');
+    const cursorGlow = document.querySelector('.cursor-glow');
+    let lastX = 0;
+    let lastY = 0;
+    let isMoving = false;
+    let moveTimeout;
+
+    // Function to create a trail element
+    function createTrailElement(x, y) {
+      const trail = document.createElement('div');
+      trail.className = 'cursor-trail';
+      trail.style.left = x + 'px';
+      trail.style.top = y + 'px';
+      document.body.appendChild(trail);
+      
+      // Remove the trail element after animation
+      setTimeout(() => {
+        document.body.removeChild(trail);
+      }, 800);
+    }
+
+    // Update cursor position with smooth movement
+    document.addEventListener('mousemove', (e) => {
+      // Update dot position immediately
+      cursorDot.style.left = e.clientX + 'px';
+      cursorDot.style.top = e.clientY + 'px';
+
+      // Update glow position with smooth movement
+      cursorGlow.style.left = e.clientX + 'px';
+      cursorGlow.style.top = e.clientY + 'px';
+
+      // Calculate movement speed
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      const speed = Math.sqrt(dx * dx + dy * dy);
+
+      // Create trails based on movement speed
+      if (speed > 5) {
+        createTrailElement(e.clientX, e.clientY);
+        isMoving = true;
+        clearTimeout(moveTimeout);
+        
+        moveTimeout = setTimeout(() => {
+          isMoving = false;
+        }, 100);
+      }
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    // Add hover effect on interactive elements
+    const interactiveElements = document.querySelectorAll('a, button, .nav-link, input, textarea');
+    interactiveElements.forEach(element => {
+      element.addEventListener('mouseenter', () => {
+        cursorGlow.classList.add('hover');
+        cursorDot.style.transform = 'translate(-50%, -50%) scale(1.5)';
+      });
+      
+      element.addEventListener('mouseleave', () => {
+        cursorGlow.classList.remove('hover');
+        cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
+      });
+    });
+
+    // Handle cursor visibility
+    document.addEventListener('mouseleave', () => {
+      cursorDot.style.opacity = '0';
+      cursorGlow.style.opacity = '0';
+    });
+
+    document.addEventListener('mouseenter', () => {
+      cursorDot.style.opacity = '1';
+      cursorGlow.style.opacity = '1';
+    });
+  </script>
+  <a href="homepage.html" class="nav-close" title="Back to Home">×</a>
+  <div class="card">
+    <h1>Contact Us</h1>
+    <p>If you'd like to reach the <strong>echosteps</strong> team, email us at: 
+      <strong>echostepgame@gmail.com</strong>
+    </p>
+
+  <form id="contactForm" action="/api/contact" method="POST">
+      <label>Name</label>
+      <input type="text" name="name" placeholder="Your name" required />
+
+      <label>Email</label>
+      <input type="email" name="email" placeholder="Your email address" required />
+
+      <label>Message</label>
+      <textarea name="message" rows="3" placeholder="Your message" required></textarea>
+
+      <button type="submit">Send</button>
+    </form>
+    </div>
+
+    <!-- Thank you modal -->
+    <div class="thank-you-modal" id="thankYouModal">
+      <div class="thank-you-card">
+        <div class="checkmark-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+          </svg>
+        </div>
+        <h2>THANK YOU!</h2>
+        <p>Your message has been received by the ECHO STEPS.<br>We will connect with you soon.</p>
+        <button class="close-button" onclick="closeThankYouModal()">CLOSE</button>
+      </div>
+    </div>
+
+    <style>
+      /* Thank you modal styles */
+      .thank-you-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .thank-you-card {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 5, 15, 0.95) 0%,
+          rgba(0, 255, 255, 0.05) 100%
+        );
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        position: relative;
+        width: 400px;
+        border: 2px solid #00ffff;
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.6),
+                    0 0 40px rgba(0, 255, 255, 0.3),
+                    inset 0 0 20px rgba(0, 255, 255, 0.2);
+        animation: modalAppear 0.3s ease-out;
+      }
+
+      @keyframes modalAppear {
+        from {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .thank-you-card h2 {
+        color: #00ffff;
+        font-size: 2.5em;
+        margin: 0 0 15px 0;
+        text-shadow: 0 0 10px rgba(0, 255, 255, 0.8),
+                     0 0 20px rgba(0, 255, 255, 0.4);
+      }
+
+      .thank-you-card p {
+        color: #e8fafe;
+        margin: 10px 0 25px 0;
+        font-size: 1.1em;
+        line-height: 1.4;
+      }
+
+      .checkmark-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 20px;
+        border: 3px solid #00ffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+        animation: iconGlow 2s ease-in-out infinite;
+      }
+
+      @keyframes iconGlow {
+        0%, 100% {
+          box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+        }
+        50% {
+          box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+        }
+      }
+
+      .checkmark-icon svg {
+        width: 30px;
+        height: 30px;
+        fill: #00ffff;
+        filter: drop-shadow(0 0 5px rgba(0, 255, 255, 0.8));
+      }
+
+      .close-button {
+        background: #00ffff;
+        border: none;
+        padding: 10px 30px;
+        border-radius: 5px;
+        color: #000;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+      }
+
+      .close-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 25px rgba(0, 255, 255, 0.6);
+      }
+
+      .show-modal {
+        display: flex;
+      }
+    </style>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const contactForm = document.getElementById('contactForm');
+        const thankYouModal = document.getElementById('thankYouModal');
+        const submitButton = contactForm.querySelector('button[type="submit"]');
+
+        contactForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!contactForm.checkValidity()) {
+            contactForm.reportValidity();
+            return;
+          }
+
+          submitButton.disabled = true;
+          submitButton.textContent = 'Sending...';
+
+          try {
+            // Send JSON to our backend endpoint
+            const payload = {
+              name: contactForm.name.value,
+              email: contactForm.email.value,
+              message: contactForm.message.value
+            };
+
+            // Choose endpoint: if the page is served by Live Server (port 5500)
+            // or file://, POST to the local backend at port 5000. Otherwise use
+            // the form's action (same-origin when served by the backend).
+            const defaultAction = contactForm.action || '/api/contact';
+            let endpoint = defaultAction;
+
+            // If form.action is an absolute URL (e.g. http://127.0.0.1:5500/api/contact)
+            // extract the pathname so we don't accidentally prefix it with another '/'.
+            let pathPart = defaultAction;
+            try {
+              if (/^https?:\/\//i.test(defaultAction)) {
+                pathPart = new URL(defaultAction).pathname;
+              }
+            } catch (e) {
+              pathPart = defaultAction;
+            }
+
+            // If running on localhost but on a different port (e.g. Live Server 5500),
+            // point to the backend running on port 5000.
+            if ((location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.port && location.port !== '5000') {
+              endpoint = `http://localhost:5000${pathPart.startsWith('/') ? pathPart : '/' + pathPart}`;
+            }
+
+            // If opened as file://, direct to local backend
+            if (location.protocol === 'file:') {
+              endpoint = `http://localhost:5000${pathPart.startsWith('/') ? pathPart : '/' + pathPart}`;
+            }
+
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              body: JSON.stringify(payload),
+              headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+              }
+            });
+
+            if (response.ok) {
+              // Formspree returns JSON; show thank you UI
+              thankYouModal.classList.add('show-modal');
+              contactForm.reset();
+            } else {
+              // Try to get more useful error text from the response
+              let errText = `Submission failed (status ${response.status})`;
+              try {
+                const txt = await response.text();
+                if (txt) errText += `: ${txt}`;
+              } catch (parseErr) {
+                // ignore
+              }
+              alert(errText + '\nPlease try again.');
+            }
+          } catch (error) {
+            alert('Network error: could not send your message. Please check your connection and try again.');
+          } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Send';
+          }
+        });
+
+        window.closeThankYouModal = function() {
+          thankYouModal.classList.remove('show-modal');
+        };
+      });
+    </script>
+    
+    <!-- duplicate handler removed to avoid double-submission and conflicting alerts -->
+  </div>
+
+  <!-- Space Background Stars -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Create animated stars in the background
+      const starsCount = 70; // More stars for a dense space background
+      
+      // Create stars with random positions and animation delays
+      for (let i = 0; i < starsCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        // Random position
+        star.style.left = `${Math.random() * 100}vw`;
+        star.style.top = `${Math.random() * 100}vh`;
+        
+        // Random size (0.5px - 3px)
+        const size = Math.random() * 2.5 + 0.5;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        // Random twinkle animation
+        star.style.animation = `twinkle ${Math.random() * 3 + 2}s ease-in-out infinite`;
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        
+        // Add to body (behind other elements)
+        document.body.insertBefore(star, document.body.firstChild);
+      }
+    });
+  </script>
+</body>
+</html>

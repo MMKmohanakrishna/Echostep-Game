@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Echo Steps — Select Level</title>
+    <style>
+        @keyframes cursorTrailFade {
+          0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+          100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+
+        .cursor-dot {
+          width: 20px;
+          height: 20px;
+          background: #00E7F2;
+          border-radius: 50%;
+          position: fixed;
+          pointer-events: none;
+          z-index: 10000;
+          transform: translate(-50%, -50%);
+          mix-blend-mode: screen;
+          box-shadow: 0 0 10px rgba(0, 231, 242, 0.8);
+        }
+
+        .cursor-glow {
+          width: 20px;
+          height: 20px;
+          background: radial-gradient(circle, rgba(0, 231, 242, 0.4) 0%, rgba(0, 231, 242, 0) 70%);
+          border-radius: 50%;
+          position: fixed;
+          pointer-events: none;
+          z-index: 9999;
+          transform: translate(-50%, -50%);
+          mix-blend-mode: screen;
+        }
+
+        .cursor-trail {
+          width: 20px;
+          height: 20px;
+          position: fixed;
+          pointer-events: none;
+          z-index: 9998;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(0, 231, 242, 0.3) 0%, rgba(0, 231, 242, 0) 75%);
+          animation: cursorTrailFade 0.8s ease-out forwards;
+          mix-blend-mode: screen;
+        }
+
+        .cursor-glow.hover {
+          width: 20px;
+          height: 20px;
+          background:rgba(68, 226, 234, 0.851);
+          box-shadow: 
+            0 0 15px rgba(0, 231, 242, 0.6),
+            0 0 30px rgba(0, 231, 242, 0.4),
+            0 0 45px rgba(0, 231, 242, 0.2);
+        }
+
+        :root {
+            --bg: #000000; /* Pure black space background */
+            --card: #282844;
+            --accent: #00E7F2;
+            --muted: #A0A0A0;
+            --glass: rgba(255,255,255,0.03);
+            --glass-2: rgba(255,255,255,0.02);
+            --shadow: 0 10px 30px rgba(0,0,0,0.6);
+            --radius: 12px;
+            --maxw: 1100px;
+            --star-color: rgba(255, 255, 255, 0.8);
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            background-color: var(--star-color);
+            z-index: 0;
+        }
+
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: #000000;
+            color: #00E7F2;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            animation: fadeInUp 0.8s ease-out;
+            max-width: var(--maxw);
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .brand {
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--accent);
+            font-size: 24px;
+            text-shadow: 0 0 10px rgba(0,231,242,0.8),
+                       0 0 20px rgba(0,231,242,0.4),
+                       0 0 30px rgba(0,231,242,0.2);
+            filter: brightness(8);
+        }
+
+        nav {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        nav a {
+            color: #F0F0F0;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            position: relative;
+            background: transparent;
+            animation: fadeInUp 0.8s ease-out;
+            animation-fill-mode: both;
+        }
+
+        nav a:nth-child(1) { animation-delay: 0.2s; }
+        nav a:nth-child(2) { animation-delay: 0.3s; }
+        nav a:nth-child(3) { animation-delay: 0.4s; }
+        nav a:nth-child(4) { animation-delay: 0.5s; }
+
+        nav a:hover {
+            color: var(--accent);
+            background: rgba(0,231,242,0.1);
+            box-shadow: 0 0 15px rgba(0,231,242,0.3);
+            transform: translateY(-1px);
+        }
+
+        nav a.active {
+            color: var(--accent);
+            background: rgba(0,231,242,0.05);
+            border-bottom: 2px solid rgba(0,231,242,0.12);
+        }
+
+        .main {
+            max-width: var(--maxw);
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 60px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent);
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0,231,242,0.8),
+                       0 0 20px rgba(0,231,242,0.4);
+            animation: titleFadeIn 1s ease-out forwards;
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        @keyframes titleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease-out 0.4s backwards;
+        }
+
+        .level-box {
+            aspect-ratio: 1;
+            border: 3px solid var(--accent);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--accent);
+            background: url('maze grid-wrap.png');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 231, 242, 0.4),
+                      0 0 30px rgba(0, 231, 242, 0.2),
+                      inset 0 0 15px rgba(0, 231, 242, 0.2);
+            text-shadow: 0 0 10px rgba(0, 231, 242, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-box::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border: 3px solid var(--accent);
+            border-radius: var(--radius);
+            box-shadow: 0 0 20px var(--accent),
+                      inset 0 0 20px var(--accent);
+            pointer-events: none;
+            animation: borderPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes borderPulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 20px var(--accent), inset 0 0 20px var(--accent); }
+            50% { opacity: 0.7; box-shadow: 0 0 30px var(--accent), inset 0 0 30px var(--accent); }
+        }
+    
+
+        .level-box::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            opacity: 3px;
+            transition: opacity 0.3s ease;
+        }
+
+        .level-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 231, 242, 0.3);
+        }
+
+        .level-box:hover::before {
+            opacity: 0.3;
+        }
+
+        .level-box.locked {
+            background: url('maze grid-wrap_black.png');
+            background-size: cover;
+            background-position: center;
+            border-color: rgba(0, 231, 242, 0.2);
+            color: rgba(0, 231, 242, 0.3);
+            cursor: allowed;
+            box-shadow: 0 0 10px rgba(0, 231, 242, 0.1);
+            text-shadow: none;
+        }
+
+        .level-box.locked::before {
+            content: '🔒';
+            position: absolute;
+            top: 50%;
+            left: 90%;
+            transform: translate(-50%, -85%);
+            font-size: 24px;
+            opacity: 0.7;
+            z-index: 2;
+            color: #ffd700;
+        }
+
+        .level-box.locked::after {
+            border-color: rgba(0, 231, 242, 0.2);
+            box-shadow: 0 0 10px rgba(0, 231, 242, 0.1);
+            animation: none;
+        }
+
+        .level-box.completed::after {
+            content: '🏆';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .pagination button {
+            background: none;
+            border: none;
+            color: var(--neon);
+            font-size: 24px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover {
+            background: rgba(0, 231, 242, 0.1);
+        }
+
+        .pagination .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(0, 231, 242, 0.3);
+        }
+
+        .pagination .dot.active {
+            background: var(--neon);
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor-dot"></div>
+    <div class="cursor-glow"></div>
+    
+    <script>
+        // Create and manage cursor effects
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorGlow = document.querySelector('.cursor-glow');
+        let lastX = 0;
+        let lastY = 0;
+        let isMoving = false;
+        let moveTimeout;
+
+        // Function to create a trail element
+        function createTrailElement(x, y) {
+            const trail = document.createElement('div');
+            trail.className = 'cursor-trail';
+            trail.style.left = x + 'px';
+            trail.style.top = y + 'px';
+            document.body.appendChild(trail);
+            
+            setTimeout(() => {
+                document.body.removeChild(trail);
+            }, 800);
+        }
+
+        // Update cursor position with smooth movement
+        document.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+            cursorGlow.style.left = e.clientX + 'px';
+            cursorGlow.style.top = e.clientY + 'px';
+
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            const speed = Math.sqrt(dx * dx + dy * dy);
+
+            if (speed > 5) {
+                createTrailElement(e.clientX, e.clientY);
+                isMoving = true;
+                clearTimeout(moveTimeout);
+                
+                moveTimeout = setTimeout(() => {
+                    isMoving = false;
+                }, 100);
+            }
+
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+
+        // Add hover effect on interactive elements
+        const interactiveElements = document.querySelectorAll('a, button, .level-card, .nav-link');
+        interactiveElements.forEach(element => {
+            element.addEventListener('mouseenter', () => {
+                cursorGlow.classList.add('hover');
+                cursorDot.style.transform = 'translate(-50%, -50%) scale(1.5)';
+            });
+            
+            element.addEventListener('mouseleave', () => {
+                cursorGlow.classList.remove('hover');
+                cursorDot.style.transform = 'translate(-50%, -50%) scale(1)';
+            });
+        });
+
+        // Handle cursor visibility
+        document.addEventListener('mouseleave', () => {
+            cursorDot.style.opacity = '0';
+            cursorGlow.style.opacity = '0';
+        });
+
+        document.addEventListener('mouseenter', () => {
+            cursorDot.style.opacity = '1';
+            cursorGlow.style.opacity = '1';
+        });
+    </script>
+    <header>
+        <div class="logo">
+            <span class="brand">ECHO STEPS</span>
+        </div>
+        <nav>
+            <a href="homepage.html">Home</a>
+            <a href="#" class="active">Play</a>
+            <a href="#">Leaderboard</a>
+            <a href="about.html">How to Play</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <h1>Select Your Level</h1>
+        
+        <div class="level-grid">
+            <!-- First Row -->
+            <a href="maze.html" class="level-box">1</a>
+            <a href="maze.html" class="level-box locked">2</a>
+            <a href="maze.html" class="level-box locked">3</a>
+            <a href="maze.html" class="level-box locked">4</a>
+            
+            <!-- Second Row -->
+            <a href="maze.html" class="level-box locked">5</a>
+            <a href="maze.html" class="level-box locked">6</a>
+            <a href="maze.html" class="level-box locked">7</a>
+            <a href="maze.html" class="level-box locked">8</a>
+            
+            <!-- Third Row -->
+            <a href="maze.html" class="level-box locked">9</a>
+            <a href="maze.html" class="level-box locked">10</a>
+            <a href="maze.html" class="level-box locked">11</a>
+            <a href="maze.html" class="level-box locked">12</a>
+            
+            <!-- Fourth Row -->
+            <a href="maze.html" class="level-box locked">13</a>
+            <a href="maze.html" class="level-box locked">14</a>
+            <a href="maze.html" class="level-box locked">15</a>
+            <a href="maze.html" class="level-box locked">16</a>
+            <a href="maze.html" class="level-box locked">17</a>
+            <a href="maze.html" class="level-box locked">18</a>
+            <a href="maze.html" class="level-box locked">19</a>
+
+            <!-- Fifth Row -->
+            <a href="maze.html" class="level-box locked">20</a>
+            <a href="maze.html" class="level-box locked">21</a>
+            <a href="maze.html" class="level-box locked">22</a>
+            <a href="maze.html" class="level-box locked">23</a>
+
+            <!-- Sixth Row -->
+            <a href="maze.html" class="level-box locked">24</a>
+            <a href="maze.html" class="level-box locked">25</a>
+            <a href="maze.html" class="level-box locked">26</a>
+            <a href="maze.html" class="level-box locked">27</a>
+
+            <!-- Seventh Row -->
+            <a href="maze.html" class="level-box locked">28</a>
+            <a href="maze.html" class="level-box locked">29</a>
+            <a href="maze.html" class="level-box locked">30</a>
+            <div class="level-box" style="visibility: hidden;"></div>
+        </div>
+
+        <!-- No need for pagination since all levels fit on one page -->
+        <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize level boxes
+            const levelBoxes = document.querySelectorAll('.level-box:not([style])');
+            const lastUnlockedLevel = 1; // Only first level is unlocked initially
+            
+            // Set up level progress
+            levelBoxes.forEach((box, index) => {
+                const level = index + 1;
+                
+                // Mark completed levels
+                if (level < lastUnlockedLevel) {
+                    box.classList.add('completed');
+                }
+                
+                // Add level parameter to URL and handle click events
+                box.addEventListener('click', (e) => {
+                    if (box.classList.contains('locked')) {
+                        e.preventDefault();
+                        // Show locked level notification
+                        const notification = document.createElement('div');
+                        notification.style.cssText = `
+                            position: fixed;
+                            top: 20px;
+                            left: 50%;
+                            transform: translateX(-50%);
+                            background: rgba(0, 231, 242, 0.1);
+                            border: 1px solid #00E7F2;
+                            color: #00E7F2;
+                            padding: 10px 20px;
+                            border-radius: 4px;
+                            backdrop-filter: blur(5px);
+                            z-index: 1000;
+                            animation: fadeInOut 2s forwards;
+                        `;
+                        notification.textContent = `Complete level ${level - 1} to unlock this level`;
+                        document.body.appendChild(notification);
+                        
+                        // Remove notification after animation
+                        setTimeout(() => notification.remove(), 2000);
+                    } else {
+                        box.href = `maze.html?level=${level}`;
+                    }
+                });
+                
+                // Add hover effects for unlocked levels
+                if (!box.classList.contains('locked')) {
+                    box.addEventListener('mouseenter', () => {
+                        // Hover animation is handled by CSS
+                    });
+                }
+            });
+        });
+        
+        // Add fadeInOut animation to <style>
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInOut {
+                0% { opacity: 0; transform: translate(-50%, -20px); }
+                10% { opacity: 1; transform: translate(-50%, 0); }
+                90% { opacity: 1; transform: translate(-50%, 0); }
+                100% { opacity: 0; transform: translate(-50%, -20px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+
+    <!-- Space Background Stars -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Create animated stars in the background
+            const starsCount = 70; // More stars for a dense space background
+            
+            // Create stars with random positions and animation delays
+            for (let i = 0; i < starsCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // Random position
+                star.style.left = `${Math.random() * 100}vw`;
+                star.style.top = `${Math.random() * 100}vh`;
+                
+                // Random size (0.5px - 3px)
+                const size = Math.random() * 2.5 + 0.5;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // Random twinkle animation
+                star.style.animation = `twinkle ${Math.random() * 3 + 2}s ease-in-out infinite`;
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                
+                // Add to body (behind other elements)
+                document.body.insertBefore(star, document.body.firstChild);
+            }
+        });
+    </script>
+</body>
+</html>

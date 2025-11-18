@@ -1,0 +1,25 @@
+{
+  "name": "echo-step",
+  "version": "1.0.0",
+  "description": "Echo Step game backend",
+  "main": "backend.js",
+  "scripts": {
+    "start": "node backend.js",
+    "dev": "nodemon backend.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "mongodb": "^5.9.2"
+  },
+  "engines": {
+    "node": "18.x"
+  },
+  "author": "Malenati Mohana krishna",
+  "license": "MIT",
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

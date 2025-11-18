@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Neon Maze</title>
+		<style>
+			:root{
+				--bg:#000000; /* pure black */
+				--neon:#00E7F2; /* brighter cyan */
+				--accent:#9fffe8;
+				--player:#66baff;
+				--goal:#6fff88;
+			}
+			html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial;background:#000;color:#ddd}
+			.stage{height:100vh;display:flex;align-items:center;justify-content:center}
+			.panel{position:relative;width:640px}
+			canvas{display:block;width:640px;height:640px;background:linear-gradient(180deg,#020405 0%, #03050a 60%, #05070a 100%);border-radius:10px;box-shadow: inset 0 0 80px rgba(0,0,0,0.6), 0 6px 30px rgba(0,0,0,0.9);transform-origin:center center}
+			.ui{position:absolute;left:16px;top:12px;color:#fff;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,0.6)}
+			.ui .line{margin-bottom:6px;font-size:16px}
+			.ui small{display:block;font-weight:600;color:#cfeffd;opacity:0.9}
+			.reset{position:absolute;right:14px;top:12px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:#cfeffd;padding:6px 10px;border-radius:6px;backdrop-filter: blur(4px)}
+			.corner-player{position:fixed;right:20px;top:20px;width:80px;height:80px;z-index:1000;opacity:0;animation:fadeInPlayer 0.5s ease-out 1s forwards;}
+			@keyframes fadeInPlayer{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+			/* Level selection */
+			.level-select {
+				position: fixed;
+				left: 20px;
+				top: 50%;
+				transform: translateY(-50%);
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+				z-index: 1000;
+			}
+			.level-btn {
+				background: rgba(0, 231, 242, 0.1);
+				border: 2px solid #00E7F2;
+				color: #00E7F2;
+				padding: 8px 16px;
+				border-radius: 6px;
+				cursor: pointer;
+				font-size: 14px;
+				font-weight: bold;
+				transition: all 0.3s ease;
+				text-align: center;
+				min-width: 100px;
+			}
+			.level-btn:hover {
+				background: rgba(0, 231, 242, 0.2);
+				box-shadow: 0 0 15px rgba(0, 231, 242, 0.3);
+			}
+			.level-btn.active {
+				background: rgba(0, 231, 242, 0.3);
+				box-shadow: 0 0 20px rgba(0, 231, 242, 0.4);
+			}
+			/* subtle vignette */
+			.panel::after{content:'';position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 120px rgba(0,0,0,0.6);pointer-events:none}
+		</style>
+	</head>
+	<body>
+		<img src="Player 1.png" alt="player" class="corner-player" />
+		<img id="exitImg" src="Exit_clean.png" alt="exit" style="display: none;" />
+		<div class="level-select" id="levelSelect">
+			<!-- Level buttons will be added here by JavaScript -->
+		</div>
+		<div class="stage">
+			<div class="panel">
+				<canvas id="maze" width="640" height="640" aria-label="Neon maze"></canvas>
+				<img id="playerImg" src="Player 1.png" alt="player" style="display: none;" />
+			</div>
+		</div>
+
+		<script>
+		// Neon maze with level system
+		document.addEventListener('DOMContentLoaded', ()=>{
+			// Level system setup
+			const levelSelect = document.getElementById('levelSelect');
+			let currentLevel = 1;
+			const totalLevels = 15;
+			
+			// Create level buttons
+			for(let i = 1; i <= totalLevels; i++) {
+				const btn = document.createElement('button');
+				btn.className = 'level-btn' + (i === 1 ? ' active' : '');
+				btn.textContent = `Level ${i}`;
+				btn.onclick = () => selectLevel(i);
+				levelSelect.appendChild(btn);
+			}
+			
+			function selectLevel(level) {
+				currentLevel = level;
+				// Update button states
+				document.querySelectorAll('.level-btn').forEach(btn => {
+					btn.classList.toggle('active', btn.textContent === `Level ${level}`);
+				});
+				// Reset player position
+				player = {r: startCell.r, c: startCell.c};
+				steps = 0;
+				// Generate new maze for the level
+				generateMazeForLevel(level);
+				draw();
+			}
+			
+			// Seed random number generator for consistent mazes per level
+			function seededRandom(seed) {
+				return function() {
+					seed = (seed * 9301 + 49297) % 233280;
+					return seed / 233280;
+				};
+			}
+			
+			function generateMazeForLevel(level) {
+				// Reset maze
+				for(let r = 0; r < cellsR; r++) {
+					for(let c = 0; c < cellsC; c++) {
+						maze[r][c] = {N: false, S: false, E: false, W: false, visited: false};
+					}
+				}
+				
+				// Use level as seed for consistent maze generation
+				const random = seededRandom(level * 12345);
+				
+				// Carve maze with seeded randomness
+				const stack = [];
+				const sr = 0, sc = 0;
+				maze[sr][sc].visited = true;
+				stack.push([sr, sc]);
+				
+				const dirs = [[-1,0,'N','S'],[1,0,'S','N'],[0,1,'E','W'],[0,-1,'W','E']];
+				
+				while(stack.length) {
+					const [r,c] = stack[stack.length-1];
+					const neighbors = [];
+					
+					for(const [dr,dc,dir,opp] of dirs) {
+						const nr = r+dr, nc = c+dc;
+						if(nr >= 0 && nc >= 0 && nr < cellsR && nc < cellsC && !maze[nr][nc].visited) {
+							neighbors.push([nr,nc,dir,opp]);
+						}
+					}
+					
+					if(neighbors.length === 0) {
+						stack.pop();
+						continue;
+					}
+					
+					const [nr,nc,dir,opp] = neighbors[Math.floor(random() * neighbors.length)];
+					maze[r][c][dir] = true;
+					maze[nr][nc][opp] = true;
+					maze[nr][nc].visited = true;
+					stack.push([nr,nc]);
+				}
+				
+				// Ensure entrance and exit
+				maze[0][0].N = true;
+				maze[exitR][exitC].S = true;
+				
+				// Add level-specific modifications with two difficulty tiers
+				const levelPatterns = {
+					// Medium Levels (1-5) - More open with deceptive paths and some open walls
+					1: { probability: 0.35, seed: 11111, openWalls: 0.2 },    // Easy - few open walls
+					2: { probability: 0.32, seed: 22222, openWalls: 0.25 },   // Easy - more open walls
+					3: { probability: 0.30, seed: 33333, openWalls: 0.3 },    // Medium - tricky open walls
+					4: { probability: 0.28, seed: 44444, openWalls: 0.35 },   // Medium - many open walls
+					5: { probability: 0.25, seed: 55555, openWalls: 0.4 },    // Medium - complex open paths
+					
+					// Hard Levels (6-15) - Highly branched with many fake paths and open walls
+					6: { probability: 0.23, seed: 66666, openWalls: 0.45 },   // Hard - deceptive open routes
+					7: { probability: 0.21, seed: 77777, openWalls: 0.5 },    // Hard - tricky branching
+					8: { probability: 0.19, seed: 88888, openWalls: 0.55 },   // Hard - many fake paths
+					9: { probability: 0.17, seed: 99999, openWalls: 0.6 },    // Hard - confusing open walls
+					10: { probability: 0.15, seed: 10101, openWalls: 0.65 },  // Very Hard - maze with gaps
+					11: { probability: 0.13, seed: 11011, openWalls: 0.7 },   // Very Hard - complex open maze
+					12: { probability: 0.11, seed: 12121, openWalls: 0.75 },  // Very Hard - labyrinth gaps
+					13: { probability: 0.09, seed: 13131, openWalls: 0.8 },   // Extremely Hard - deceptive walls
+					14: { probability: 0.07, seed: 14141, openWalls: 0.85 },  // Extremely Hard - very tricky
+					15: { probability: 0.05, seed: 15151, openWalls: 0.9 }    // Most Difficult - maximum confusion
+				};
+
+				const pattern = levelPatterns[level];
+				if (pattern) {
+					// Use a new seeded random instance for straightening paths
+					const patternRandom = seededRandom(pattern.seed);
+					// Pass the level-specific open wall probability
+					openWallProbability = pattern.openWalls || 0.4;
+					straightenPaths(pattern.probability, patternRandom);
+				}
+			}
+			
+			function straightenPaths(probability, random) {
+				// First, create a helper function to check if adding a path creates a loop
+				function wouldCreateLoop(r1, c1, r2, c2) {
+					// Simple flood fill to check if cells are already connected
+					const visited = Array(cellsR).fill().map(() => Array(cellsC).fill(false));
+					const stack = [[r1, c1]];
+					visited[r1][c1] = true;
+
+					while (stack.length > 0) {
+						const [r, c] = stack.pop();
+						if (r === r2 && c === c2) return true; // Found existing path
+
+						// Check all existing connections
+						if (maze[r][c].N && r > 0 && !visited[r-1][c]) {
+							stack.push([r-1, c]);
+							visited[r-1][c] = true;
+						}
+						if (maze[r][c].S && r < cellsR-1 && !visited[r+1][c]) {
+							stack.push([r+1, c]);
+							visited[r+1][c] = true;
+						}
+						if (maze[r][c].E && c < cellsC-1 && !visited[r][c+1]) {
+							stack.push([r, c+1]);
+							visited[r][c+1] = true;
+						}
+						if (maze[r][c].W && c > 0 && !visited[r][c-1]) {
+							stack.push([r, c-1]);
+							visited[r][c-1] = true;
+						}
+					}
+					return false;
+				}
+
+				// Function to check if a path exists from start to end
+				function hasPathToExit(startR, startC) {
+					const visited = Array(cellsR).fill().map(() => Array(cellsC).fill(false));
+					const stack = [[startR, startC]];
+					visited[startR][startC] = true;
+
+					while (stack.length > 0) {
+						const [r, c] = stack.pop();
+						if (r === exitR && c === exitC) return true;
+
+						if (maze[r][c].N && r > 0 && !visited[r-1][c]) {
+							stack.push([r-1, c]);
+							visited[r-1][c] = true;
+						}
+						if (maze[r][c].S && r < cellsR-1 && !visited[r+1][c]) {
+							stack.push([r+1, c]);
+							visited[r+1][c] = true;
+						}
+						if (maze[r][c].E && c < cellsC-1 && !visited[r][c+1]) {
+							stack.push([r, c+1]);
+							visited[r][c+1] = true;
+						}
+						if (maze[r][c].W && c > 0 && !visited[r][c-1]) {
+							stack.push([r, c-1]);
+							visited[r][c-1] = true;
+						}
+					}
+					return false;
+				}
+
+				// Add lots of branching paths and dead ends with open walls
+				const deadEndProbability = 0.9; // Even higher probability for dead ends
+				const branchLengthMax = 12; // Much longer branches for more confusing paths
+				const minDeadEnds = 30; // More minimum dead ends per maze
+				const openWallProbability = 0.4; // Probability of creating open walls that lead to dead ends
+				
+				for(let r = 0; r < cellsR; r++) {
+					for(let c = 0; c < cellsC; c++) {
+						if(random() < deadEndProbability) {
+							// Randomize direction checking order for more variety
+							const dirs = [
+								[r > 0, 'N', r-1, c],
+								[r < cellsR-1, 'S', r+1, c],
+								[c > 0, 'W', r, c-1],
+								[c < cellsC-1, 'E', r, c+1]
+							].filter(([possible]) => possible)
+							.sort(() => random() - 0.5); // Randomize direction order
+
+							// Try to create a branching path from this cell
+							for(const [, dir, nr, nc] of dirs) {
+								const oppDir = {N:'S', S:'N', E:'W', W:'E'}[dir];
+								let currentR = r, currentC = c;
+								let nextR = nr, nextC = nc;
+								let branchLength = 0;
+								let validBranch = true;
+								let pathStates = [];
+
+								// Try to extend the branch by several cells
+								while(branchLength < branchLengthMax && validBranch) {
+									// Save current state before modification
+									pathStates.push({
+										cell: {r: currentR, c: currentC},
+										state: {...maze[currentR][currentC]},
+										nextCell: nextR < cellsR && nextC < cellsC ? {
+											r: nextR, c: nextC,
+											state: {...maze[nextR][nextC]}
+										} : null
+									});
+
+									// Create the connection
+									if(nextR >= 0 && nextR < cellsR && nextC >= 0 && nextC < cellsC) {
+										const currentDir = getDirection(currentR, currentC, nextR, nextC);
+										const nextDir = {N:'S', S:'N', E:'W', W:'E'}[currentDir];
+										
+										maze[currentR][currentC][currentDir] = true;
+										maze[nextR][nextC][nextDir] = true;
+
+										// Check if this creates a loop or breaks the path to exit
+										if(wouldCreateLoop(currentR, currentC, nextR, nextC) || !hasPathToExit(0, 0)) {
+											// If this would create an invalid path, consider making it an open wall dead end
+											if(random() < openWallProbability && branchLength > 2) {
+												// Keep the open wall but don't connect it further
+												validBranch = false;
+												break;
+											} else {
+												validBranch = false;
+											}
+										} else {
+											// Continue the branch in a random direction
+											currentR = nextR;
+											currentC = nextC;
+											const nextDirs = [
+												[nextR > 0, 'N', nextR-1, nextC],
+												[nextR < cellsR-1, 'S', nextR+1, nextC],
+												[nextC > 0, 'W', nextR, nextC-1],
+												[nextC < cellsC-1, 'E', nextR, nextC+1]
+											].filter(([possible, , nr, nc]) => 
+												possible && 
+												!maze[nextR][nextC][getDirection(nextR, nextC, nr, nc)] &&
+												(nr !== currentR || nc !== currentC)
+											);
+
+											if(nextDirs.length > 0 && random() < 0.9) { // 90% chance to continue branch
+												const [, , newNextR, newNextC] = nextDirs[Math.floor(random() * nextDirs.length)];
+												nextR = newNextR;
+												nextC = newNextC;
+												branchLength++;
+											} else {
+												break; // End the branch here
+											}
+										}
+									} else {
+										break;
+									}
+								}
+
+								// If the branch wasn't valid, revert all changes
+								if(!validBranch) {
+									pathStates.forEach(({cell, state, nextCell}) => {
+										maze[cell.r][cell.c] = state;
+										if(nextCell) {
+											maze[nextCell.r][nextCell.c] = nextCell.state;
+										}
+									});
+								}
+							}
+						}
+					}
+				}
+
+				function getDirection(fromR, fromC, toR, toC) {
+					if(toR < fromR) return 'N';
+					if(toR > fromR) return 'S';
+					if(toC < fromC) return 'W';
+					return 'E';
+				}
+
+				// Ensure minimum number of dead ends
+				let deadEndCount = 0;
+				for (let r = 0; r < cellsR; r++) {
+					for (let c = 0; c < cellsC; c++) {
+						// Count how many connections this cell has
+						const connections = (maze[r][c].N ? 1 : 0) + 
+										 (maze[r][c].S ? 1 : 0) + 
+										 (maze[r][c].E ? 1 : 0) + 
+										 (maze[r][c].W ? 1 : 0);
+						if (connections === 1) deadEndCount++;
+					}
+				}
+
+				// If we don't have enough dead ends, force create some more
+				while (deadEndCount < minDeadEnds) {
+					const r = Math.floor(random() * cellsR);
+					const c = Math.floor(random() * cellsC);
+					
+					// Don't modify cells near start or exit
+					if ((r < 2 && c < 2) || (r > cellsR-3 && c > cellsC-3)) continue;
+
+					const dirs = [
+						[r > 0, 'N', r-1, c],
+						[r < cellsR-1, 'S', r+1, c],
+						[c > 0, 'W', r, c-1],
+						[c < cellsC-1, 'E', r, c+1]
+					].filter(([possible]) => possible)
+					.sort(() => random() - 0.5);
+
+					for (const [, dir, nr, nc] of dirs) {
+						if (!maze[r][c][dir]) {
+							const oppDir = {N:'S', S:'N', E:'W', W:'E'}[dir];
+							const oldState = {
+								cell: {...maze[r][c]},
+								next: {...maze[nr][nc]}
+							};
+
+							maze[r][c][dir] = true;
+							maze[nr][nc][oppDir] = true;
+
+							if (hasPathToExit(0, 0)) {
+								deadEndCount++;
+								break;
+							} else {
+								maze[r][c] = oldState.cell;
+								maze[nr][nc] = oldState.next;
+							}
+						}
+					}
+				}
+
+				// Add some straight paths to make navigation more interesting
+				for(let r = 0; r < cellsR; r++) {
+					for(let c = 0; c < cellsC; c++) {
+						if(random() < probability) {
+							// Try to add vertical path
+							if(r > 0 && !wouldCreateLoop(r, c, r-1, c)) {
+								maze[r][c].N = maze[r-1][c].S = true;
+							}
+							// Try to add horizontal path
+							if(c > 0 && !wouldCreateLoop(r, c, r, c-1)) {
+								maze[r][c].W = maze[r][c-1].E = true;
+							}
+						}
+					}
+				}
+			}
+			const canvas = document.getElementById('maze');
+			const ctx = canvas.getContext('2d');
+			// old rows/cols removed; we'll compute drawing pitch from generated maze size
+
+			// generate a single-line maze using recursive backtracker on a finer grid
+			// increase grid to allow coordinates up to (15,15) -> logical cells = (cellRows-1)/2
+			const cellRows = 33; // odd numbers create outer walls (33 -> 16 logical cells)
+			const cellCols = 33;
+			// we'll build connectivity between cell coordinates (r,c) where r and c are odd indices
+			const cellsR = (cellRows - 1)/2;
+			const cellsC = (cellCols - 1)/2;
+
+			// maze graph: each cell has boolean links {N,S,E,W}
+			const maze = [];
+			for(let r=0;r<cellsR;r++){ maze[r]=[]; for(let c=0;c<cellsC;c++) maze[r][c] = {N:false,S:false,E:false,W:false,visited:false}; }
+
+			function carve(){
+				const stack=[]; const sr=0, sc=0; maze[sr][sc].visited=true; stack.push([sr,sc]);
+				const dirs = [[-1,0,'N','S'],[1,0,'S','N'],[0,1,'E','W'],[0,-1,'W','E']];
+				while(stack.length){ const [r,c]=stack[stack.length-1];
+					const neighbors=[];
+					for(const [dr,dc,dir,opp] of dirs){ const nr=r+dr, nc=c+dc; if(nr>=0&&nc>=0&&nr<cellsR&&nc<cellsC && !maze[nr][nc].visited) neighbors.push([nr,nc,dir,opp]); }
+					if(neighbors.length===0){ stack.pop(); continue; }
+					const [nr,nc,dir,opp] = neighbors[Math.floor(Math.random()*neighbors.length)];
+					maze[r][c][dir]=true; maze[nr][nc][opp]=true; maze[nr][nc].visited=true; stack.push([nr,nc]);
+				}
+			}
+			carve();
+
+			// explicit entrance and exit per user request: entrance at cell (0,0), exit at cell (15,15)
+			// open the outer walls accordingly
+			maze[0][0].N = true; // entrance opens to the north of (0,0)
+			const exitR = 15, exitC = 15; // logical cell coordinates for exit
+			if(exitR < cellsR && exitC < cellsC){ maze[exitR][exitC].S = true; }
+			// start and goal positions (outside the maze lines)
+			const startCell = {r:-1, c:0};
+			const goalCell = {r:exitR+1, c:exitC};
+			let player = {r:startCell.r, c:startCell.c};
+
+			// no extra openings or braiding — carve() produced a perfect maze (exactly one path between any two cells)
+
+			// Build a lightweight connectivity checker and starting/goal positions (outside the maze lines)
+			// start/goal chosen by pickEntranceExit() above
+
+			// compute drawing pitch with a zoom-out factor so the maze doesn't fit edge-to-edge
+			const zoom = 0.80; // <1 to zoom out, change to taste (0.7..0.9)
+			const innerWidth = canvas.width * zoom;
+			const innerHeight = canvas.height * zoom;
+			const xOffset = (canvas.width - innerWidth) / 2;
+			const yOffset = (canvas.height - innerHeight) / 2;
+			const pitch = innerWidth / cellsC;
+
+			let steps = 0;
+
+			// draw neon walls with glow by drawing thicker stroke and blur shadows
+			function draw(){
+				// background fill
+				ctx.clearRect(0,0,canvas.width,canvas.height);
+				// subtle noisy background (very light)
+				ctx.fillStyle = 'rgba(6,10,16,0.85)';
+				ctx.fillRect(0,0,canvas.width,canvas.height);
+
+			// draw maze passages as single thin neon lines along cell centers
+				ctx.save();
+				ctx.lineCap = 'round';
+				// additive blending for stronger neon
+				ctx.globalCompositeOperation = 'lighter';
+				// soft glow (stronger)
+				ctx.strokeStyle = 'rgba(0,255,240,0.26)'; ctx.lineWidth = Math.max(6, pitch*0.12); ctx.shadowColor='rgba(0,255,240,0.5)'; ctx.shadowBlur=Math.max(26, pitch*0.5); drawMazeLines(ctx);
+				// bright core
+				ctx.strokeStyle = 'rgba(0,255,240,1)'; ctx.lineWidth = Math.max(2, pitch*0.05); ctx.shadowBlur=Math.max(12, pitch*0.18); drawMazeLines(ctx);
+				ctx.globalCompositeOperation = 'source-over';
+				ctx.restore();
+
+				// draw exit image
+					// draw exit at goalCell center (use offsets so maze is centered when zoomed)
+					const gx = xOffset + (goalCell.c + 0.5) * pitch;
+					const gy = (goalCell.r >= cellsR) ? (yOffset + innerHeight - pitch*0.2) : (yOffset + (goalCell.r + 0.5) * pitch);
+				ctx.save();
+				const exitImg = document.getElementById('exitImg');
+				const exitSize = Math.max(45, pitch * 2.0); // Adjusted size to be more visible but not too large
+				// Add slight offset to position
+				const offsetX = pitch * 0.4; // Small horizontal adjustment
+				const offsetY = pitch * 0.8; // Small vertical adjustment
+				ctx.drawImage(exitImg, (gx + offsetX) - exitSize/2, (gy + offsetY) - exitSize/2, exitSize, exitSize);
+				ctx.restore();
+
+				// draw player (glowing circle)
+			// player may be outside (r === -1 or r === cellsR or c outside) — draw slightly off the nearest cell center
+			const corridorOffset = Math.max(8, pitch*0.12);
+			let px, py;
+			if(player.c < 0) px = xOffset + corridorOffset;
+			else if(player.c >= cellsC) px = xOffset + innerWidth - corridorOffset;
+			else px = xOffset + (player.c + 0.5) * pitch;
+			if(player.r < 0) py = yOffset + corridorOffset;
+			else if(player.r >= cellsR) py = yOffset + innerHeight - corridorOffset;
+			else py = yOffset + (player.r + 0.5) * pitch;
+				const playerImg = document.getElementById('playerImg');
+				const size = Math.max(30, pitch * 3.0); // Increased player size
+				ctx.save();
+				ctx.drawImage(playerImg, px - size/2, py - size/2, size, size);
+				ctx.restore();
+			}
+
+							// draw passages as continuous center lines derived from maze connectivity
+													// draw walls (lines) where there is no connection — corridors are the open centers
+													function drawMazeLines(g){
+														g.beginPath();
+															// pitch is spacing between centers; apply offsets so the maze sits centered in the zoomed area
+															const half = pitch/2;
+															for(let r=0;r<cellsR;r++){
+																for(let c=0;c<cellsC;c++){
+																	const cx = xOffset + (c + 0.5) * pitch, cy = yOffset + (r + 0.5) * pitch;
+																const cell = maze[r][c];
+																// If there's no north connection, draw a wall at the top edge of this cell
+																if(!cell.N){ g.moveTo(cx - half, cy - half); g.lineTo(cx + half, cy - half); }
+																// If there's no south connection, draw a wall at the bottom edge
+																if(!cell.S){ g.moveTo(cx - half, cy + half); g.lineTo(cx + half, cy + half); }
+																// If there's no west connection, draw a wall at the left edge
+																if(!cell.W){ g.moveTo(cx - half, cy - half); g.lineTo(cx - half, cy + half); }
+																// If there's no east connection, draw a wall at the right edge
+																if(!cell.E){ g.moveTo(cx + half, cy - half); g.lineTo(cx + half, cy + half); }
+															}
+														}
+														g.stroke();
+													}
+
+					// check if moving from (pr,pc) to (tr,tc) is allowed (includes moves to/from outside)
+					function canStep(pr,pc,tr,tc){
+						// inside target
+						if(tr>=0 && tr<cellsR && tc>=0 && tc<cellsC){
+							// moving inside->inside
+							if(pr>=0 && pr<cellsR && pc>=0 && pc<cellsC){
+								const cell = maze[pr][pc];
+								if(tr===pr-1 && tc===pc) return cell.N;
+								if(tr===pr+1 && tc===pc) return cell.S;
+								if(tr===pr && tc===pc+1) return cell.E;
+								if(tr===pr && tc===pc-1) return cell.W;
+								return false;
+							}
+							// moving from outside into this cell
+							if(pr<0 && tr===0 && pc===tc) return maze[tr][tc].N;
+							if(pr>=cellsR && tr===cellsR-1 && pc===tc) return maze[tr][tc].S;
+							if(pc<0 && tc===0 && pr===tr) return maze[tr][tc].W;
+							if(pc>=cellsC && tc===cellsC-1 && pr===tr) return maze[tr][tc].E;
+							return false;
+						}
+						// target is outside
+						if(pr>=0 && pr<cellsR && pc>=0 && pc<cellsC){
+							// moving from inside to outside
+							if(tr<0 && tc===pc) return maze[pr][pc].N;
+							if(tr>=cellsR && tc===pc) return maze[pr][pc].S;
+							if(tc<0 && tr===pr) return maze[pr][pc].W;
+							if(tc>=cellsC && tr===pr) return maze[pr][pc].E;
+						}
+						return false;
+					}
+
+					function moveBy(dr,dc){
+						const pr = player.r, pc = player.c;
+						const tr = pr + dr, tc = pc + dc;
+						if(!canStep(pr,pc,tr,tc)) return;
+						player.r = tr; player.c = tc; steps++; draw();
+						if(player.r===goalCell.r && player.c===goalCell.c){ setTimeout(()=>{ if(confirm('You reached the goal! Play again?')) reset(); },60); }
+					}
+
+			// keyboard — use WASD controls (W forward/up, S backward/down, A left, D right)
+			window.addEventListener('keydown',(e)=>{
+				const k = e.key.toLowerCase();
+				switch(k){
+					case 'w': e.preventDefault(); moveBy(-1,0); break;
+					case 's': e.preventDefault(); moveBy(1,0); break;
+					case 'a': e.preventDefault(); moveBy(0,-1); break;
+					case 'd': e.preventDefault(); moveBy(0,1); break;
+				}
+			});
+
+			  function reset(){
+						player.r = startCell.r; player.c = startCell.c; steps=0; draw();
+					}
+
+			// reset button removed; keep reset() function available for programmatic restarts
+
+			// initial
+			draw();
+		});
+		</script>
+	</body>
+</html>
